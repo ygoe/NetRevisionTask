@@ -19,7 +19,13 @@ namespace NetRevisionTask.Tasks
 		/// <summary>
 		/// Gets or sets the project directory.
 		/// </summary>
-		public string ProjectDir { get; set; }
+		public string ProjectDirectory { get; set; }
+
+		/// <summary>
+		/// Gets or sets the directory where the search for the VCS starts. If empty,
+		/// <see cref="ProjectDirectory"/> is used.
+		/// </summary>
+		public string VcsDirectory { get; set; }
 
 		/// <summary>
 		/// Gets or sets a value indicating whether MSBuild generates the assembly info data.
@@ -117,7 +123,7 @@ namespace NetRevisionTask.Tasks
 			logger.Trace($"NetRevisionTask: SetVersion ({targetFramework})");
 
 			bool warnOnMissing = !GenerateAssemblyInfo && (NuGetPackOutput == null || NuGetPackOutput.Length == 0);
-			var result = Common.GetVersion(ProjectDir, RequiredVcs, RevisionFormat, TagMatch, RemoveTagV, Copyright ?? "", logger, warnOnMissing);
+			var result = Common.GetVersion(ProjectDirectory, !string.IsNullOrEmpty(VcsDirectory) ? VcsDirectory : ProjectDirectory, RequiredVcs, RevisionFormat, TagMatch, RemoveTagV, Copyright ?? "", logger, warnOnMissing);
 			if (!result.Success)
 			{
 				return false;

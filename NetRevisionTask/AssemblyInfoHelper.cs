@@ -11,7 +11,7 @@ namespace NetRevisionTask
 		#region Private data
 
 		private readonly ILogger logger;
-		private readonly string projectDir;
+		private readonly string projectDirectory;
 		private string fileName;
 		private string attrStart;
 		private string attrEnd;
@@ -25,18 +25,18 @@ namespace NetRevisionTask
 		/// <summary>
 		/// Initialises a new instance of the <see cref="AssemblyInfoHelper"/> class.
 		/// </summary>
-		/// <param name="projectDir">The project directory to operate in.</param>
+		/// <param name="projectDirectory">The project directory to operate in.</param>
 		/// <param name="throwOnMissingFile">Indicates whether an exception is thrown if the AssemblyInfo file was not found.</param>
 		/// <param name="logger">A logger.</param>
-		public AssemblyInfoHelper(string projectDir, bool throwOnMissingFile, ILogger logger)
+		public AssemblyInfoHelper(string projectDirectory, bool throwOnMissingFile, ILogger logger)
 		{
 			this.logger = logger;
-			this.projectDir = projectDir;
+			this.projectDirectory = projectDirectory;
 
-			FindAssemblyInfoFile(projectDir);
+			FindAssemblyInfoFile(projectDirectory);
 			if (fileName == null && throwOnMissingFile)
 			{
-				throw new FileNotFoundException($@"AssemblyInfo file not found in ""{projectDir}"" or the usual subdirectories.");
+				throw new FileNotFoundException($@"AssemblyInfo file not found in ""{projectDirectory}"" or the usual subdirectories.");
 			}
 			if (fileName != null)
 			{
@@ -56,7 +56,7 @@ namespace NetRevisionTask
 		/// <summary>
 		/// Gets the absolute path of the source AssemblyInfo file.
 		/// </summary>
-		public string FullFileName => Path.Combine(projectDir, fileName);
+		public string FullFileName => Path.Combine(projectDirectory, fileName);
 
 		/// <summary>
 		/// Gets a value indicating whether the AssemblyInfo file was found.
@@ -116,8 +116,8 @@ namespace NetRevisionTask
 			// Write all lines to the file
 			string patchedFileName = Path.Combine(patchedFileDir, "Nrt" + Path.GetFileName(fileName));
 			logger?.Trace($@"Writing to file ""{patchedFileName}""...");
-			Directory.CreateDirectory(Path.Combine(projectDir, patchedFileDir));
-			WriteFileLines(Path.Combine(projectDir, patchedFileName));
+			Directory.CreateDirectory(Path.Combine(projectDirectory, patchedFileDir));
+			WriteFileLines(Path.Combine(projectDirectory, patchedFileName));
 			return patchedFileName;
 		}
 
@@ -158,8 +158,8 @@ namespace NetRevisionTask
 		/// <summary>
 		/// Finds the AssemblyInfo file in the specified directory.
 		/// </summary>
-		/// <param name="projectDir">The project directory to search in.</param>
-		private void FindAssemblyInfoFile(string projectDir)
+		/// <param name="projectDirectory">The project directory to search in.</param>
+		private void FindAssemblyInfoFile(string projectDirectory)
 		{
 			fileName = Path.Combine("Properties", "AssemblyInfo.cs");
 			if (!File.Exists(FullFileName))

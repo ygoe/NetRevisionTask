@@ -8,10 +8,10 @@ namespace NetRevisionTask
 	internal class Common
 	{
 		public static (bool Success, string Version, string InformationalVersion, string Copyright)
-			GetVersion(string projectDir, string requiredVcs, string revisionFormat, string tagMatch, bool removeTagV, string copyright, ILogger logger, bool warnOnMissing)
+			GetVersion(string projectDirectory, string vcsDirectory, string requiredVcs, string revisionFormat, string tagMatch, bool removeTagV, string copyright, ILogger logger, bool warnOnMissing)
 		{
 			// Analyse working directory
-			RevisionData data = ProcessDirectory(projectDir, requiredVcs, tagMatch, logger);
+			RevisionData data = ProcessDirectory(vcsDirectory, requiredVcs, tagMatch, logger);
 			if (!string.IsNullOrEmpty(requiredVcs) && data.VcsProvider == null)
 			{
 				logger.Error($@"The required version control system ""{requiredVcs}"" is not available or not used in the project directory.");
@@ -19,7 +19,7 @@ namespace NetRevisionTask
 			}
 			if (string.IsNullOrEmpty(revisionFormat))
 			{
-				revisionFormat = GetRevisionFormat(projectDir, logger, warnOnMissing);
+				revisionFormat = GetRevisionFormat(projectDirectory, logger, warnOnMissing);
 			}
 			if (string.IsNullOrEmpty(revisionFormat))
 			{
@@ -121,14 +121,14 @@ namespace NetRevisionTask
 		/// <summary>
 		/// Determines the revision format from source files, if present.
 		/// </summary>
-		/// <param name="projectDir">The project directory to look for the AssemblyInfo file in.</param>
+		/// <param name="projectDirectory">The project directory to look for the AssemblyInfo file in.</param>
 		/// <param name="logger">A logger.</param>
 		/// <param name="warnOnMissing">Logs a warning if the file is missing.</param>
 		/// <returns>The format string if found; otherwise, null.</returns>
-		public static string GetRevisionFormat(string projectDir, ILogger logger, bool warnOnMissing)
+		public static string GetRevisionFormat(string projectDirectory, ILogger logger, bool warnOnMissing)
 		{
 			logger.Trace("No format specified, searching AssemblyInfo source file.");
-			var aih = new AssemblyInfoHelper(projectDir, false, logger);
+			var aih = new AssemblyInfoHelper(projectDirectory, false, logger);
 			if (!aih.FileExists)
 			{
 				if (warnOnMissing)

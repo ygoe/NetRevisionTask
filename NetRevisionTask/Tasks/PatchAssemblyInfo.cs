@@ -20,7 +20,13 @@ namespace NetRevisionTask.Tasks
 		/// <summary>
 		/// Gets or sets the project directory.
 		/// </summary>
-		public string ProjectDir { get; set; }
+		public string ProjectDirectory { get; set; }
+
+		/// <summary>
+		/// Gets or sets the directory where the search for the VCS starts. If empty,
+		/// <see cref="ProjectDirectory"/> is used.
+		/// </summary>
+		public string VcsDirectory { get; set; }
 
 		/// <summary>
 		/// Gets or sets the intermediate output path of the build process. The patched AssemblyInfo
@@ -129,7 +135,7 @@ namespace NetRevisionTask.Tasks
 			logger.Trace("NetRevisionTask: PatchAssemblyInfo");
 
 			// Analyse working directory
-			RevisionData data = Common.ProcessDirectory(ProjectDir, RequiredVcs, TagMatch, logger);
+			RevisionData data = Common.ProcessDirectory(!string.IsNullOrEmpty(VcsDirectory) ? VcsDirectory : ProjectDirectory, RequiredVcs, TagMatch, logger);
 			if (!string.IsNullOrEmpty(RequiredVcs) && data.VcsProvider == null)
 			{
 				logger.Error($@"Required VCS ""{RequiredVcs}"" not present.");
@@ -137,7 +143,7 @@ namespace NetRevisionTask.Tasks
 			}
 			if (string.IsNullOrEmpty(RevisionFormat))
 			{
-				RevisionFormat = Common.GetRevisionFormat(ProjectDir, logger, true);
+				RevisionFormat = Common.GetRevisionFormat(ProjectDirectory, logger, true);
 			}
 			if (string.IsNullOrEmpty(RevisionFormat))
 			{
@@ -147,7 +153,7 @@ namespace NetRevisionTask.Tasks
 			var rf = new RevisionFormatter { RevisionData = data, RemoveTagV = RemoveTagV };
 			try
 			{
-				var aih = new AssemblyInfoHelper(ProjectDir, true, logger);
+				var aih = new AssemblyInfoHelper(ProjectDirectory, true, logger);
 				SourceAssemblyInfo = aih.FileName;
 				PatchedAssemblyInfo = aih.PatchFile(
 					IntermediateOutputPath,

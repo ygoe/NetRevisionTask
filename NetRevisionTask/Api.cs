@@ -8,18 +8,21 @@ namespace NetRevisionTask
 	public class Api
 	{
 		public static string GetVersion(
-			string projectDir = null,
+			string projectDirectory = null,
 			string requiredVcs = null,
 			string revisionFormat = null,
 			string tagMatch = "v[0-9]*",
 			bool removeTagV = true,
-			string copyright = null)
+			string copyright = null,
+			string vcsDirectory = null)
 		{
-			if (string.IsNullOrEmpty(projectDir))
-				projectDir = Directory.GetCurrentDirectory();
+			if (string.IsNullOrEmpty(projectDirectory))
+				projectDirectory = Directory.GetCurrentDirectory();
+			if (string.IsNullOrEmpty(vcsDirectory))
+				vcsDirectory = projectDirectory;
 			var logger = new ConsoleLogger();
 
-			var (success, _, informationalVersion, _) = Common.GetVersion(projectDir, requiredVcs, revisionFormat, tagMatch, removeTagV, copyright ?? "", logger, true);
+			var (success, _, informationalVersion, _) = Common.GetVersion(projectDirectory, vcsDirectory, requiredVcs, revisionFormat, tagMatch, removeTagV, copyright ?? "", logger, true);
 			if (!success)
 			{
 				return null;
@@ -28,18 +31,21 @@ namespace NetRevisionTask
 		}
 
 		public static string GetShortVersion(
-			string projectDir = null,
+			string projectDirectory = null,
 			string requiredVcs = null,
 			string revisionFormat = null,
 			string tagMatch = "v[0-9]*",
 			bool removeTagV = true,
-			string copyright = null)
+			string copyright = null,
+			string vcsDirectory = null)
 		{
-			if (string.IsNullOrEmpty(projectDir))
-				projectDir = Directory.GetCurrentDirectory();
+			if (string.IsNullOrEmpty(projectDirectory))
+				projectDirectory = Directory.GetCurrentDirectory();
+			if (string.IsNullOrEmpty(vcsDirectory))
+				vcsDirectory = projectDirectory;
 			var logger = new ConsoleLogger();
 
-			var (success, version, _, _) = Common.GetVersion(projectDir, requiredVcs, revisionFormat, tagMatch, removeTagV, copyright ?? "", logger, true);
+			var (success, version, _, _) = Common.GetVersion(projectDirectory, vcsDirectory, requiredVcs, revisionFormat, tagMatch, removeTagV, copyright ?? "", logger, true);
 			if (!success)
 			{
 				return null;

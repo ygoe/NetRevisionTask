@@ -15,7 +15,7 @@
       <NrtResolveCopyright Condition="'$(NrtResolveCopyright)' == ''">true</NrtResolveCopyright>
       <NrtTagMatch Condition="'$(NrtTagMatch)' == ''">v[0-9]*</NrtTagMatch>
       <NrtRemoveTagV Condition="'$(NrtRemoveTagV)' == ''">true</NrtRemoveTagV>
-      <NrtProjectDir Condition="'$(NrtProjectDir)' == ''">$(MSBuildProjectDirectory)</NrtProjectDir>
+      <NrtProjectDirectory Condition="'$(NrtProjectDirectory)' == ''">$(MSBuildProjectDirectory)</NrtProjectDirectory>
 
       <!--
         The SDK sets its default for GenerateAssemblyInfo only in the inner build of each target
@@ -37,7 +37,8 @@
   -->
   <Target Name="NrtSetVersion" BeforeTargets="GenerateAdditionalSources">
     <SetVersion
-      ProjectDir="$(NrtProjectDir)"
+      ProjectDirectory="$(MSBuildProjectDirectory)"
+      VcsDirectory="$(NrtProjectDirectory)"
       GenerateAssemblyInfo="$(_NrtGenerateAssemblyInfo)"
       NuGetPackOutput="@(NuGetPackOutput)"
       RevisionFormat="$(NrtRevisionFormat)"
@@ -71,7 +72,8 @@
   -->
   <Target Name="NrtPatchAssemblyInfo" BeforeTargets="GenerateAdditionalSources">
     <PatchAssemblyInfo
-      ProjectDir="$(MSBuildProjectDirectory)"
+      ProjectDirectory="$(MSBuildProjectDirectory)"
+      VcsDirectory="$(NrtProjectDirectory)"
       IntermediateOutputPath="$(IntermediateOutputPath)"
       GenerateAssemblyInfo="$(_NrtGenerateAssemblyInfo)"
       RevisionFormat="$(NrtRevisionFormat)"

@@ -16,6 +16,15 @@
       <NrtTagMatch Condition="'$(NrtTagMatch)' == ''">v[0-9]*</NrtTagMatch>
       <NrtRemoveTagV Condition="'$(NrtRemoveTagV)' == ''">true</NrtRemoveTagV>
       <NrtProjectDir Condition="'$(NrtProjectDir)' == ''">$(MSBuildProjectDirectory)</NrtProjectDir>
+
+      <!--
+        The SDK sets its default for GenerateAssemblyInfo only in the inner build of each target
+        framework. The outer build of a multi-targeting project leaves it unset, and that is where
+        NuGet asks a referenced project for its package version (_GetProjectVersion). Apply the
+        same default there, so that this is not mistaken for a project with an AssemblyInfo file.
+      -->
+      <_NrtGenerateAssemblyInfo>$(GenerateAssemblyInfo)</_NrtGenerateAssemblyInfo>
+      <_NrtGenerateAssemblyInfo Condition="'$(_NrtGenerateAssemblyInfo)' == '' and '$(UsingMicrosoftNETSdk)' == 'true'">true</_NrtGenerateAssemblyInfo>
     </PropertyGroup>
   </Target>
 
@@ -29,7 +38,7 @@
   <Target Name="NrtSetVersion" BeforeTargets="GenerateAdditionalSources">
     <SetVersion
       ProjectDir="$(NrtProjectDir)"
-      GenerateAssemblyInfo="$(GenerateAssemblyInfo)"
+      GenerateAssemblyInfo="$(_NrtGenerateAssemblyInfo)"
       NuGetPackOutput="@(NuGetPackOutput)"
       RevisionFormat="$(NrtRevisionFormat)"
       RequiredVcs="$(NrtRequiredVcs)"
@@ -64,7 +73,7 @@
     <PatchAssemblyInfo
       ProjectDir="$(MSBuildProjectDirectory)"
       IntermediateOutputPath="$(IntermediateOutputPath)"
-      GenerateAssemblyInfo="$(GenerateAssemblyInfo)"
+      GenerateAssemblyInfo="$(_NrtGenerateAssemblyInfo)"
       RevisionFormat="$(NrtRevisionFormat)"
       RequiredVcs="$(NrtRequiredVcs)"
       TagMatch="$(NrtTagMatch)"

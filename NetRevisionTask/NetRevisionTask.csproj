@@ -22,7 +22,10 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ygoe/NetRevisionTask</RepositoryUrl>
     <PackageProjectUrl>https://unclassified.software/apps/netrevisiontask</PackageProjectUrl>
+    <PackageIcon>netrevisiontask_64.png</PackageIcon>
+    <!-- Kept for older NuGet clients that don't support PackageIcon -->
     <PackageIconUrl>https://raw.githubusercontent.com/ygoe/NetRevisionTask/master/netrevisiontask_64.png</PackageIconUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>build version management git svn subversion msbuild vcs</PackageTags>
     <DevelopmentDependency>true</DevelopmentDependency>
   </PropertyGroup>
@@ -41,6 +44,8 @@
   <ItemGroup>
     <Content Include="build\*" PackagePath="build\" />
     <Content Include="buildMultiTargeting\*" PackagePath="buildMultiTargeting\" />
+    <None Include="..\netrevisiontask_64.png" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
     <!-- C# 7 tuples requires System.ValueTuple, but adding the NuGet package won't copy the DLL to
     the output directory, where it is needed for MSBuild to find it for this tasks DLL. So we just
     revert to the plain old manual references and use the .NETStandard1.0 build of that DLL. It
